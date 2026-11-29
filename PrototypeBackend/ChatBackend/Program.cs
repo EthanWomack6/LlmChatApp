@@ -1,7 +1,14 @@
 using ChatBackend.Services;
 using ChatBackend.DTOs;
+using Microsoft.Data.Sqlite;
+using System.Data.Common;
+using Dapper;
+using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Mvc;
+
 
 var builder = WebApplication.CreateBuilder(args);
+//for chatservice
 builder.Services.AddScoped<ChatService>();
 
 //url for lmstudio 
@@ -10,11 +17,31 @@ builder.Services.AddHttpClient<ApiService>(client =>
 {
     client.BaseAddress = new Uri(baseUrl!);
 });
+
+//for database
+builder.Services.AddSingleton<DatabaseService>();
+
 var app = builder.Build();
 
 
+app.MapGet("/api/db/test", async (DatabaseService databaseService) =>
+{
+    //talk to test endpoint, have it return an unopened connection
+    string? connectionString = builder.Configuration.GetConnectionString("ChatDatabase");
+    
 
+    using var connection = databaseService.CreateConnection();
+    connection.Open();
 
+    string sql = "SELECT COUNT(*) FROM Conversations;";
+    var item = await connection.ExecuteScalarAsync<int>(sql);
+
+    return Results.Ok(new
+        {
+            Response = item
+        });
+
+});
 
 app.MapGet("/", () => "ChatBackend is running!");
 //change chatservice to have a dependency injected through apiservice, and call it instead of apiservice

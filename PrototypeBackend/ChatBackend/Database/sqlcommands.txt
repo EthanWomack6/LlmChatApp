@@ -1,0 +1,13 @@
+INSERT INTO Conversations(Id, Title, ModelId, CreatedAt, UpdatedAt)
+VALUES (100, "firstchat", "hermes-3-llama-3.1-8b", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+INSERT INTO Conversations(Id, Title, ModelId, CreatedAt, UpdatedAt)
+VALUES (200, "secondchat", "hermes-3-llama-3.1-8b", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+INSERT INTO Messages (ConversationId, ChatRole, Content, CreatedAt)
+Values(100, "user", "hello!", CURRENT_TIMESTAMP);
+INSERT INTO Messages (ConversationId, ChatRole, Content, CreatedAt)
+Values(100, "system", "hello back!", CURRENT_TIMESTAMP);
+
+INSERT INTO Messages (ConversationId, ChatRole, Content, CreatedAt)
+Values(200, "system", "hello chat2!", CURRENT_TIMESTAMP);

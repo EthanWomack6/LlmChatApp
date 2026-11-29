@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text;
 using System.Linq;
+using Dapper;
 
 
 
@@ -20,10 +21,6 @@ public ApiService(HttpClient client)
     {
         _client = client;
     }
-
-
-
-//to unwrap the outer string
 
 
 

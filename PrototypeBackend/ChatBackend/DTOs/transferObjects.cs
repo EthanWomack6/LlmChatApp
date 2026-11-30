@@ -48,6 +48,18 @@ public record ChatCompletionResponse(
     List<ChatCompletionChoice> Choices
 );
 
+public record CreateConversationRequest(
+    string Title,
+    string ModelId,
+    string Description
+
+);
+public record UpdateConversationRequest(
+    string Title,
+    string ModelId,
+    string? Description
+);
+
 
 
 

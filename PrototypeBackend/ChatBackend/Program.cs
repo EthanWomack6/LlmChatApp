@@ -1,10 +1,6 @@
 using ChatBackend.Services;
 using ChatBackend.DTOs;
-using Microsoft.Data.Sqlite;
-using System.Data.Common;
-using Dapper;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Mvc;
+using ChatBackend.repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,21 +16,21 @@ builder.Services.AddHttpClient<ApiService>(client =>
 
 //for database
 builder.Services.AddSingleton<DatabaseService>();
+builder.Services.AddScoped<ConversationRepository>();
+builder.Services.AddScoped<MessageRepository>();
 
 var app = builder.Build();
 
 
-app.MapGet("/api/db/test", async (DatabaseService databaseService) =>
+//routes
+//health
+app.MapGet("/", () => "ChatBackend is running!");
+
+app.MapGet("/api/conversations", async (ConversationRepository repository) =>
 {
-    //talk to test endpoint, have it return an unopened connection
-    string? connectionString = builder.Configuration.GetConnectionString("ChatDatabase");
-    
 
-    using var connection = databaseService.CreateConnection();
-    connection.Open();
-
-    string sql = "SELECT COUNT(*) FROM Conversations;";
-    var item = await connection.ExecuteScalarAsync<int>(sql);
+    //change to chatrepository logic
+    var item = await repository.GetAllAsync();
 
     return Results.Ok(new
         {
@@ -43,7 +39,54 @@ app.MapGet("/api/db/test", async (DatabaseService databaseService) =>
 
 });
 
-app.MapGet("/", () => "ChatBackend is running!");
+app.MapGet("/api/conversations/{id}", async (ConversationRepository repository, int id) =>
+{
+
+
+    //change to chatrepository logic
+    var item = await repository.GetByIdAsync(id);
+
+    return Results.Ok(new
+        {
+            Response = item
+        });
+
+});
+
+
+app.MapPost("/api/conversations", async (ConversationRepository repository, CreateConversationRequest request) =>
+{
+
+
+    //change to chatrepository logic
+    var item = await repository.CreateAsync(request);
+
+    return Results.Ok(new
+        {
+            Response = item
+        });
+
+});
+
+app.MapPut("/api/conversations/{id}", async (
+    ConversationRepository repository,
+    int id,
+    UpdateConversationRequest request) =>
+{
+    bool result = await repository.UpdateAsync(id, request);
+
+    return result ? Results.NoContent() : Results.NotFound();
+});
+
+app.MapDelete("/api/conversations/{id}", async (
+    ConversationRepository repository,
+    int id) =>
+{
+    bool result = await repository.DeleteAsync(id);
+
+    return result ? Results.NoContent() : Results.NotFound();
+});
+
 //change chatservice to have a dependency injected through apiservice, and call it instead of apiservice
 app.MapPost(
     //chatmessage request is the deserialized json, chatService is the object created by the dependancy injection container

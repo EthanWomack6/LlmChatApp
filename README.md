@@ -1,69 +1,217 @@
 # LlmChatApp
-Chat with database and different features, meant to be modular to fit the needs of whoever wants to use it.
-Broad overview: TBD but most likely to be an agent sandbox/personal assistant, i just want to customize the UI by myself pretty much
 
-Features: 
- - eventually a multi agent framework that automatically switches depending on where i am in the ui (chat segment, vs coding vs something else)
- - RAG or vector database for stored context, have an agent be able to put project details in said database instead of keeping it in context
- - ai models with an orchestrator to fulfill 3 roles: Coding, a personal assistant, and 
+A modular, locally hosted AI workspace designed to provide persistent conversations, personalized assistance, and agent-driven automation through a customizable interface.
 
+## Project Overview
 
+LlmChatApp is a personal project focused on developing an extensible AI application that can accommodate different models, tools, and workflows. The long-term goal is to create an agent sandbox and personal assistant that can be customized to meet individual user needs.
 
+Rather than relying on a single AI model for every task, the application will eventually support multiple specialized agents managed through a central orchestration system.
 
+## Current Features
 
+- Interactive web-based chat interface.
+- Local LLM integration through LM Studio.
+- Dynamic model discovery and selection.
+- Persistent conversations and message history.
+- Context-aware responses using stored conversation history.
+- SQLite database integration using Dapper.
+- Modular backend architecture with dependency injection.
+- REST API for conversation and message management.
 
+## Technology Stack
 
+| Component | Technology |
+|---|---|
+| Backend | C#, ASP.NET Core |
+| Frontend | HTML, CSS, JavaScript |
+| Database | SQLite |
+| Data Access | Dapper |
+| AI Inference | LM Studio |
+| Communication | REST API, JSON |
 
- USe cases: 
- - personal assistant 
- 1. scheduling, general talking, etc
- 2. general agentic tasks, searching internet, recipes, querries to check different things (check price on digimon cards
-  i mention, bring up a report once a day)
-  3. remind me of calendar appointments coming up
-  4. 
+## Planned Features
 
+### Multi-Agent Architecture
 
+Develop an orchestration system that selects specialized AI agents based on the user's current workspace and task.
 
+Initially, the system will focus on two primary agents:
 
+- Personal Assistant
+- Coding Assistant
 
+Additional specialized agents may be introduced as the application expands.
 
+### Long-Term Memory and Context Management
 
+- Implement retrieval-augmented generation (RAG) using a vector database.
+- Allow agents to store and retrieve relevant project information.
+- Reduce unnecessary context consumption by retrieving information when needed.
+- Support persistent knowledge across conversations and workspaces.
 
+### Task Automation
 
+- Schedule recurring and one-time tasks.
+- Allow agents to perform automated research and generate reports.
+- Provide configurable task frequencies and execution schedules.
+- Deliver notifications and reminders for completed tasks and upcoming events.
 
+## Application Design
 
+### Main Dashboard
 
+The dashboard will serve as the primary entry point into the application.
 
+Planned functionality includes:
 
-  Design flow: 
-  1. dashboard, possibly a login just in case that i want different users to use it
-  2. "how can i help you today" with a selection of things (assistant being the default, it has a chat window but allows you to change the topic), has link to daily reports in a small feed
-  3. dedicated interfaces for settings on each differnet llm
+- A default personal assistant interface.
+- Navigation between specialized agent workspaces.
+- A feed containing daily reports, notifications, and scheduled task results.
+- Dedicated configuration interfaces for individual AI models.
+- Optional authentication and multi-user support.
 
+## Agent Workspaces
 
-  Personal assitant: (first to implement, as itll be the first thing to interact with)
-  - main chat window, with a modular project board on left side of screen, can have a recipe board, a time sensistive notifications, brainstorming, etc 
-  - has a bar on the left similar to the big llm models that you can see past chats in. 
-  - text box at the bottom, obviously, being able to upload images will be ideal, but might not be possible depending on the speed i want on this model
-  ideally, the personal assitant model can run on my laptop, but if it doesnt then so be it, ill just run an app to my phone so i can use it on the go
-- it will have saved chats, that'll be easy to implement
-- have a tab for all generated/uploaded files and images
-- SEARCH A SEARCH FUNCTION 
-- schedule a task, have a dashboard for all tasks with settings for frequency, (ie, every night it checks the web for x digimon cards, then tells me their price)
-- open integration for the coder model to add functionality ( ie, coder can add a new section to the personal assistant tools)
+### Personal Assistant
 
+The personal assistant will serve as the default agent and primary interface for everyday interactions.
 
+#### Conversation Management
 
+- Persistent chat history.
+- Search functionality across previous conversations.
+- Customizable conversation topics and project categories.
+- Image and file uploads, depending on model capabilities.
+- Dedicated storage and browsing interfaces for generated and uploaded files.
 
-  coding assistant: 
-  - project board instead of chat windows, but with one generic "clearing after every session" one that is for basic scripting
-  - ideally the agent will perform its coding, and fill out its readme/implementation steps, etc for review later
-  - doesnt need to show the code, but will ask for permission before doing most things 
-- give access to tools to allow it to check minecraft stuff. 
-- ability to search internet and store documentation on technologies (ie, save documentation on specific libraries/minecraft mods)
-- eventually i want integration for a model to be able to poke around in my minecraft server stuff and fix issues and whatnot, but that can be in coder
-- ill do all github stuff myself, since ill probably use it for basic implementations of stuff (implement some html and javascript boilerplate, or this niche specific idea i have)
+#### Project Boards
 
-  roelplay: 
-  - specific character windows, settings page to store information abou the character so that I can open a different character profile (persistent chat history)
-  and its able to continue where i left off as well as change between characters without blending them
+A modular sidebar containing customizable boards for different activities, such as:
+
+- Recipes and meal planning.
+- Brainstorming and idea organization.
+- Personal projects.
+- Time-sensitive notifications.
+- Research and reference materials.
+
+#### Scheduling and Automation
+
+- Calendar integration and appointment reminders.
+- Recurring and one-time task scheduling.
+- A dedicated task management dashboard.
+- Automated web searches and research.
+- Scheduled reports, such as daily trading card price updates.
+- Configurable notification preferences.
+
+#### Accessibility and Extensibility
+
+- Support lightweight models capable of running on personal hardware.
+- Support remote access from mobile devices.
+- Allow integration with more powerful inference servers when necessary.
+- Provide an extensible tool system that allows additional functionality to be developed and integrated over time.
+
+### Coding Assistant
+
+The coding assistant will provide a dedicated workspace for software development, scripting, technical research, and troubleshooting.
+
+#### Project Management
+
+- Project-oriented workspaces rather than exclusively conversation-based interfaces.
+- Temporary sessions for small scripts and isolated programming tasks.
+- Persistent project context and implementation history.
+- Automatically generated documentation, README files, and implementation summaries.
+
+#### Agent-Assisted Development
+
+- Generate and modify code within authorized project directories.
+- Request user approval before performing significant operations.
+- Provide implementation summaries for user review.
+- Assist with boilerplate generation and specialized programming tasks.
+- Develop additional tools and functionality for the personal assistant workspace.
+
+#### Technical Research
+
+- Search the internet for relevant technical information.
+- Retrieve and store documentation for programming languages, frameworks, libraries, and other technologies.
+- Maintain project-specific technical knowledge for future reference.
+
+#### Server Management and Troubleshooting
+
+- Integrate tools for inspecting Minecraft server configurations and logs.
+- Assist with mod compatibility issues and crash diagnosis.
+- Analyze server-side problems and propose corrective actions.
+- Eventually support authorized modifications to server configurations and files.
+
+GitHub repository management and version control operations will remain primarily under manual user control.
+
+## Development Roadmap
+
+### Phase 1: Core Chat Application
+
+- [x] ASP.NET Core backend
+- [x] Local LLM integration
+- [x] Dynamic model discovery
+- [x] SQLite database integration
+- [x] Conversation management
+- [x] Persistent message history
+- [x] Context-aware conversations
+- [x] Functional web interface
+
+### Phase 2: Backend Expansion
+
+- [ ] Streaming LLM responses
+- [ ] Modular LLM provider integration
+- [ ] Improved error handling and logging
+- [ ] Concurrent request management
+- [ ] Conversation context management
+- [ ] Conversation search
+
+### Phase 3: Personal Assistant
+
+- [ ] Customizable project boards
+- [ ] File and image management
+- [ ] Calendar integration
+- [ ] Background task scheduling
+- [ ] Web search integration
+- [ ] Automated reports and notifications
+
+### Phase 4: Memory and Agent Architecture
+
+- [ ] Vector database integration
+- [ ] Retrieval-augmented generation
+- [ ] Persistent long-term memory
+- [ ] Agent tool integration
+- [ ] Multi-agent orchestration
+- [ ] Specialized model configuration
+
+### Phase 5: Coding Assistant
+
+- [ ] Project-based workspaces
+- [ ] Authorized filesystem access
+- [ ] Code generation and modification tools
+- [ ] User approval workflows
+- [ ] Automated project documentation
+- [ ] Technical documentation retrieval
+- [ ] Minecraft server management tools
+
+## Project Status
+
+**Active development — Version 0.1**
+
+The initial chat application is functional, including local AI inference, persistent conversations, database-backed message history, and an interactive web interface.
+
+Future development will focus on expanding the backend architecture, introducing specialized agents, and transforming the application into a comprehensive personal AI workspace.
+
+## Development Philosophy
+
+The project emphasizes:
+
+- Modularity and extensibility.
+- Separation of concerns.
+- Local-first AI inference.
+- User control over agent behavior and permissions.
+- Persistent, accessible information.
+- Customizable interfaces and workflows.
+
+LlmChatApp serves both as a practical personal application and as an ongoing exploration of backend engineering, software architecture, and agent-based AI systems.

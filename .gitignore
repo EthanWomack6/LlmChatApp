@@ -1,0 +1,28 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# IDE settings
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Local configuration and secrets
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+
+# macOS
+.DS_Store
+
+# Frontend dependencies (for future use)
+node_modules/

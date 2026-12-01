@@ -1,10 +1,7 @@
 namespace ChatBackend.repositories;
 using Dapper;
-using ChatBackend.DTOs;
-using Microsoft.Data.Sqlite;
 using ChatBackend.Services;
-using ChatBackend.Models;
-using Microsoft.AspNetCore.Components;
+
 
 public class MessageRepository
 {
@@ -19,6 +16,8 @@ public class MessageRepository
 
     //function space
 
+
+    //get all messages with conversaiton id
     public async Task<List<Message>> GetMessagesAsync(int conversationId)
     {
         

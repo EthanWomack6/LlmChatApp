@@ -1,6 +1,7 @@
 using ChatBackend.Services;
 using ChatBackend.DTOs;
 using ChatBackend.repositories;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,12 +21,14 @@ builder.Services.AddScoped<ConversationRepository>();
 builder.Services.AddScoped<MessageRepository>();
 
 var app = builder.Build();
+app.UseStaticFiles();
 
 
 //routes
 //health
 app.MapGet("/", () => "ChatBackend is running!");
 
+//get all conversations
 app.MapGet("/api/conversations", async (ConversationRepository repository) =>
 {
 
@@ -39,9 +42,21 @@ app.MapGet("/api/conversations", async (ConversationRepository repository) =>
 
 });
 
+//get individual message history
+app.MapGet("/api/conversations/{id}/messages", async ( MessageRepository repository, int id)=>
+{
+    
+    var item = await repository.GetMessagesAsync(id);
+
+    return Results.Ok(new
+        {
+            Response = item
+        });
+});
+
+//get id
 app.MapGet("/api/conversations/{id}", async (ConversationRepository repository, int id) =>
 {
-
 
     //change to chatrepository logic
     var item = await repository.GetByIdAsync(id);
@@ -53,21 +68,18 @@ app.MapGet("/api/conversations/{id}", async (ConversationRepository repository, 
 
 });
 
-
+//create new conversation
 app.MapPost("/api/conversations", async (ConversationRepository repository, CreateConversationRequest request) =>
 {
-
-
-    //change to chatrepository logic
     var item = await repository.CreateAsync(request);
 
     return Results.Ok(new
         {
             Response = item
         });
-
 });
 
+//
 app.MapPut("/api/conversations/{id}", async (
     ConversationRepository repository,
     int id,

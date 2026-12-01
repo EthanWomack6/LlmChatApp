@@ -2,9 +2,8 @@ namespace ChatBackend.Services;
 using ChatBackend.DTOs;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text;
 using System.Linq;
-using Dapper;
+
 
 
 
@@ -54,7 +53,6 @@ public async Task<ModelResponse> GetModelAsync(CancellationToken cancellationTok
     }
 
 
-//sending to and receiving message from the llm
 public async Task<ChatCompletionResponse> GetChatCompletionAsync(IncomingMessage message, CancellationToken cancellationToken)
     {   
         var options = new JsonSerializerOptions
@@ -64,18 +62,14 @@ public async Task<ChatCompletionResponse> GetChatCompletionAsync(IncomingMessage
          //creates the object to send to the llm
         var FirstMessage = new ChatCompletionMessage(
             Role: "system",
-            Content: "you are a helpful assistant"
+            Content: "act as a helpful assistant unless instructed otherwise"
 
         );
-        var SecondMessage = new ChatCompletionMessage(
-            Role: "user",
-            Content: message.Prompt
-
-        ); 
+        
 
         List<ChatCompletionMessage> Messages = new List<ChatCompletionMessage>();
         Messages.Add(FirstMessage);
-        Messages.Add(SecondMessage);
+        Messages.AddRange(message.Messages);
 
         var requestObject = new ChatCompletionRequest(
             Model: message.Model,

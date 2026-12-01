@@ -62,6 +62,7 @@ public class ConversationRepository
 
     }
 
+    //only updates title, description, modelid
     public async Task<bool> UpdateAsync(int id, UpdateConversationRequest Request)
     {
         using var connection = _databaseService.CreateConnection();

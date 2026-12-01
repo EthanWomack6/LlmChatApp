@@ -34,7 +34,7 @@ public record ChatCompletionMessage(
 public record IncomingMessage
 (
     string Model,
-    string Prompt
+    List<ChatCompletionMessage> Messages
 );
 
 
@@ -58,6 +58,22 @@ public record UpdateConversationRequest(
     string Title,
     string ModelId,
     string? Description
+);
+
+
+
+//next 2 records are for sending message history
+public record HistoryMessage(
+    int ConversationId,
+    string Content,
+    string Model,
+    string Role
+);
+
+public record MessageHistoryList(
+    List<Message> History,
+    string Title,
+    int Id
 );
 
 

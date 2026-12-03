@@ -93,4 +93,18 @@ public class ConversationRepository
         return result > 0;
     }
 
+    public async Task<bool> UpdateConversationName(int id, string title)
+    {
+        using var connection = _databaseService.CreateConnection();
+        await connection.OpenAsync();
+
+        string sql = "UPDATE Conversations SET Title = @title, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = @id;";
+        
+        var result = await connection.ExecuteAsync(sql, new {id,title });
+
+        //will be >0 if changes rows
+        return result>0;
+
+    }
+
 }

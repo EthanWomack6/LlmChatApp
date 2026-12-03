@@ -42,6 +42,26 @@ app.MapGet("/api/conversations", async (ConversationRepository repository) =>
 
 });
 
+app.MapPatch("/api/conversations/{id}", async (ConversationRepository repository, int id, RenameConversationRequest request)=>
+{
+
+    if (string.IsNullOrWhiteSpace(request.Title))
+    {
+        return Results.BadRequest("Title cannot be empty.");
+    }
+
+    
+
+    bool item = await repository.UpdateConversationName(id, request.Title);
+
+    if (!item)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.NoContent();
+});
+
 //get individual message history
 app.MapGet("/api/conversations/{id}/messages", async ( MessageRepository repository, int id)=>
 {
@@ -80,19 +100,14 @@ app.MapPost("/api/conversations", async (ConversationRepository repository, Crea
 });
 
 //
-app.MapPut("/api/conversations/{id}", async (
-    ConversationRepository repository,
-    int id,
-    UpdateConversationRequest request) =>
+app.MapPut("/api/conversations/{id}", async ( ConversationRepository repository, int id, UpdateConversationRequest request) =>
 {
     bool result = await repository.UpdateAsync(id, request);
 
     return result ? Results.NoContent() : Results.NotFound();
 });
 
-app.MapDelete("/api/conversations/{id}", async (
-    ConversationRepository repository,
-    int id) =>
+app.MapDelete("/api/conversations/{id}", async ( ConversationRepository repository, int id) =>
 {
     bool result = await repository.DeleteAsync(id);
 

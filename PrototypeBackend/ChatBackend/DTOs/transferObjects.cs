@@ -61,7 +61,6 @@ public record UpdateConversationRequest(
 );
 
 
-
 //next 2 records are for sending message history
 public record HistoryMessage(
     int ConversationId,
@@ -74,6 +73,10 @@ public record MessageHistoryList(
     List<Message> History,
     string Title,
     int Id
+);
+
+public record RenameConversationRequest(
+    string Title
 );
 
 

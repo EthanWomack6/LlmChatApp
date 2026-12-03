@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,23 +7,137 @@
   <title>LlmChatApp</title>
   <link rel="stylesheet" href="theme.css">
   <script src="dashboard.js" defer></script>
+
+  <style>
+    .chat-list-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    #chatList .chat-select-button {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    #chatList .chat-delete-button,
+    .chat-rename-button {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      opacity: 0.6;
+      font-size: 18px;
+    }
+
+    #chatList .chat-delete-button:hover:not(:disabled) {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      opacity: 1;
+    }
+
+    .chat-rename-button:hover:not(:disabled) {
+      background: rgba(128, 128, 128, 0.15);
+      opacity: 1;
+    }
+
+    .chat-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-rename-button:disabled,
+    #chatList .chat-delete-button:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+  </style>
 </head>
+
 <body>
   <aside class="sidebanner">
-    <div class="brand">LlmChatApp <small>WORKSPACE</small></div>
+    <div class="brand">
+      LlmChatApp <small>WORKSPACE</small>
+    </div>
+
     <nav aria-label="Workspace">
-      <button disabled>Projects</button><button disabled>Tasks</button>
-      <button disabled>Images / files</button><button disabled>Calendar</button>
+      <button disabled>Projects</button>
+      <button disabled>Tasks</button>
+      <button disabled>Images / files</button>
+      <button disabled>Calendar</button>
       <button disabled>Chud dogs</button>
     </nav>
-    <div class="chat-heading"><span>Conversations</span><button id="newChat" title="New conversation">+</button></div>
+
+    <div class="chat-heading">
+      <span>Conversations</span>
+      <button id="newChat" title="New conversation">+</button>
+    </div>
+
     <div id="chatList" class="chatbar"></div>
-    <div class="settings"><span id="connection">Connecting…</span><button disabled>Settings</button></div>
+
+    <div class="settings">
+      <span id="connection">Connecting…</span>
+      <button disabled>Settings</button>
+    </div>
   </aside>
+
   <main class="chatwindow">
-    <header><div><h1 id="chatTitle">New conversation</h1><span class="subtitle">Local AI workspace</span></div><select id="model" aria-label="Language model"></select></header>
-    <div id="messageWindow" class="messagewindow" role="log" aria-live="polite"></div>
-    <div class="composer"><p id="status" role="status"></p><form class="inputbar" id="chatForm"><textarea id="message" placeholder="Write a message…" aria-label="Message" rows="2" required></textarea><button id="sendButton" type="submit">Send ↑</button></form><small>Enter to send · Shift + Enter for a new line</small></div>
+    <header>
+      <div>
+        <div class="chat-title-row">
+          <h1 id="chatTitle">New conversation</h1>
+
+          <button
+            id="renameChat"
+            class="chat-rename-button"
+            type="button"
+            title="Rename conversation"
+            aria-label="Rename conversation"
+            disabled
+          >✎</button>
+        </div>
+
+        <span class="subtitle">Local AI workspace</span>
+      </div>
+
+      <select id="model" aria-label="Language model"></select>
+    </header>
+
+    <div
+      id="messageWindow"
+      class="messagewindow"
+      role="log"
+      aria-live="polite"
+    ></div>
+
+    <div class="composer">
+      <p id="status" role="status"></p>
+
+      <form class="inputbar" id="chatForm">
+        <textarea
+          id="message"
+          placeholder="Write a message…"
+          aria-label="Message"
+          rows="2"
+          required
+        ></textarea>
+
+        <button id="sendButton" type="submit">Send ↑</button>
+      </form>
+
+      <small>Enter to send · Shift + Enter for a new line</small>
+    </div>
   </main>
 </body>
 </html>

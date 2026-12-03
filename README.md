@@ -1,217 +1,181 @@
 # LlmChatApp
 
-A modular, locally hosted AI workspace designed to provide persistent conversations, personalized assistance, and agent-driven automation through a customizable interface.
+A local-first AI chat application built with C#, ASP.NET Core, and SQLite, featuring persistent conversations, local LLM inference, and an extensible backend architecture.
 
 ## Project Overview
 
-LlmChatApp is a personal project focused on developing an extensible AI application that can accommodate different models, tools, and workflows. The long-term goal is to create an agent sandbox and personal assistant that can be customized to meet individual user needs.
+LlmChatApp is an independently developed personal project focused on backend engineering, database integration, and AI application architecture.
 
-Rather than relying on a single AI model for every task, the application will eventually support multiple specialized agents managed through a central orchestration system.
+The application provides a web-based interface for interacting with locally hosted language models while maintaining persistent conversation history. Its architecture separates HTTP endpoints, application logic, database operations, and external inference services to support maintainability and future expansion.
+
+The long-term objective is to develop a customizable AI workspace supporting specialized agents, persistent knowledge, and automated workflows.
 
 ## Current Features
 
-- Interactive web-based chat interface.
-- Local LLM integration through LM Studio.
+- Local LLM inference through LM Studio.
 - Dynamic model discovery and selection.
-- Persistent conversations and message history.
-- Context-aware responses using stored conversation history.
-- SQLite database integration using Dapper.
-- Modular backend architecture with dependency injection.
+- Persistent conversation and message storage.
+- Context-aware responses using conversation history.
 - REST API for conversation and message management.
+- Asynchronous HTTP and database operations.
+- Parameterized SQL queries using Dapper.
+- Dependency injection and service-based backend architecture.
+- Interactive web dashboard with conversation navigation and model selection.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Backend | C#, ASP.NET Core |
+| Backend | C#, ASP.NET Core (.NET 10) |
+| API Architecture | ASP.NET Core Minimal APIs |
 | Frontend | HTML, CSS, JavaScript |
 | Database | SQLite |
 | Data Access | Dapper |
 | AI Inference | LM Studio |
-| Communication | REST API, JSON |
+| External API Integration | HttpClient, OpenAI-compatible API |
+| Communication | HTTP, REST, JSON |
+| Version Control | Git, GitHub |
 
-## Planned Features
+## System Architecture
 
-### Multi-Agent Architecture
+The application follows a layered architecture that separates presentation, application logic, data access, and external service integration.
 
-Develop an orchestration system that selects specialized AI agents based on the user's current workspace and task.
+```text
+                  Web Dashboard
+                        |
+                    REST API
+                        |
+                   ChatService
+                   /         \
+                  /           \
+          Repositories      ApiService
+               |                |
+         DatabaseService    HttpClient
+               |                |
+            SQLite          LM Studio
+```
 
-Initially, the system will focus on two primary agents:
+### API Layer
 
-- Personal Assistant
-- Coding Assistant
+ASP.NET Core Minimal APIs expose endpoints for conversation management, message retrieval, model discovery, and chat completion.
 
-Additional specialized agents may be introduced as the application expands.
+Request and response DTOs define the data exchanged between the frontend, backend services, and external inference API.
 
-### Long-Term Memory and Context Management
+### Service Layer
 
-- Implement retrieval-augmented generation (RAG) using a vector database.
-- Allow agents to store and retrieve relevant project information.
-- Reduce unnecessary context consumption by retrieving information when needed.
-- Support persistent knowledge across conversations and workspaces.
+The service layer handles application logic and external API communication.
 
-### Task Automation
+- **ChatService:** Coordinates message persistence, conversation history retrieval, LLM inference, and response storage.
+- **ApiService:** Handles communication with LM Studio through an injected HttpClient, including model discovery and chat completion requests.
+- **DatabaseService:** Manages database configuration and provides SQLite connections to the repository layer.
 
-- Schedule recurring and one-time tasks.
-- Allow agents to perform automated research and generate reports.
-- Provide configurable task frequencies and execution schedules.
-- Deliver notifications and reminders for completed tasks and upcoming events.
+Services and repositories are registered through ASP.NET Core's dependency injection container.
 
-## Application Design
+### Repository Layer
 
-### Main Dashboard
+Database operations are separated from application logic through dedicated repositories.
 
-The dashboard will serve as the primary entry point into the application.
+- **ConversationRepository:** Handles conversation creation, retrieval, updates, and deletion.
+- **MessageRepository:** Handles message persistence and ordered conversation history retrieval.
 
-Planned functionality includes:
+Dapper provides lightweight object mapping and parameterized SQL execution without requiring a full object-relational mapping framework.
 
-- A default personal assistant interface.
-- Navigation between specialized agent workspaces.
-- A feed containing daily reports, notifications, and scheduled task results.
-- Dedicated configuration interfaces for individual AI models.
-- Optional authentication and multi-user support.
+## Database Design
 
-## Agent Workspaces
+SQLite provides persistent local storage through two primary relational tables.
 
-### Personal Assistant
+### Conversations
 
-The personal assistant will serve as the default agent and primary interface for everyday interactions.
+Stores conversation metadata, including:
 
-#### Conversation Management
+- Unique conversation identifier.
+- Conversation title and description.
+- Associated model identifier.
+- Creation and modification timestamps.
 
-- Persistent chat history.
-- Search functionality across previous conversations.
-- Customizable conversation topics and project categories.
-- Image and file uploads, depending on model capabilities.
-- Dedicated storage and browsing interfaces for generated and uploaded files.
+### Messages
 
-#### Project Boards
+Stores individual messages, including:
 
-A modular sidebar containing customizable boards for different activities, such as:
+- Unique message identifier.
+- Associated conversation identifier.
+- Message role (`user`, `assistant`, or `system`).
+- Message content.
+- Creation timestamp.
 
-- Recipes and meal planning.
-- Brainstorming and idea organization.
-- Personal projects.
-- Time-sensitive notifications.
-- Research and reference materials.
+Messages are associated with conversations through a foreign key relationship. Cascading deletion removes associated messages when a conversation is deleted.
 
-#### Scheduling and Automation
+Conversation history remains available across application restarts.
 
-- Calendar integration and appointment reminders.
-- Recurring and one-time task scheduling.
-- A dedicated task management dashboard.
-- Automated web searches and research.
-- Scheduled reports, such as daily trading card price updates.
-- Configurable notification preferences.
+## Message Processing Pipeline
 
-#### Accessibility and Extensibility
+When a user submits a message:
 
-- Support lightweight models capable of running on personal hardware.
-- Support remote access from mobile devices.
-- Allow integration with more powerful inference servers when necessary.
-- Provide an extensible tool system that allows additional functionality to be developed and integrated over time.
+1. The frontend sends a request containing the conversation identifier, selected model, and message content.
+2. The API forwards the request to ChatService.
+3. The user message is persisted in SQLite.
+4. Existing conversation history is retrieved in chronological order.
+5. Stored messages are converted into the format expected by the inference API.
+6. ApiService submits the completion request to LM Studio.
+7. The generated response is extracted and persisted in the database.
+8. The response is returned to the frontend.
 
-### Coding Assistant
+This approach allows conversation context to be reconstructed from persistent storage rather than relying on temporary application state.
 
-The coding assistant will provide a dedicated workspace for software development, scripting, technical research, and troubleshooting.
+## API Endpoints
 
-#### Project Management
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/models` | Retrieve available LLM models |
+| GET | `/api/conversations` | Retrieve all conversations |
+| GET | `/api/conversations/{id}` | Retrieve a specific conversation |
+| POST | `/api/conversations` | Create a conversation |
+| PUT | `/api/conversations/{id}` | Update conversation metadata |
+| DELETE | `/api/conversations/{id}` | Delete a conversation |
+| GET | `/api/conversations/{id}/messages` | Retrieve conversation history |
+| POST | `/api/chat/messages` | Process a message and persist the response |
+| POST | `/api/chat/completions` | Submit a direct LLM completion request |
 
-- Project-oriented workspaces rather than exclusively conversation-based interfaces.
-- Temporary sessions for small scripts and isolated programming tasks.
-- Persistent project context and implementation history.
-- Automatically generated documentation, README files, and implementation summaries.
-
-#### Agent-Assisted Development
-
-- Generate and modify code within authorized project directories.
-- Request user approval before performing significant operations.
-- Provide implementation summaries for user review.
-- Assist with boilerplate generation and specialized programming tasks.
-- Develop additional tools and functionality for the personal assistant workspace.
-
-#### Technical Research
-
-- Search the internet for relevant technical information.
-- Retrieve and store documentation for programming languages, frameworks, libraries, and other technologies.
-- Maintain project-specific technical knowledge for future reference.
-
-#### Server Management and Troubleshooting
-
-- Integrate tools for inspecting Minecraft server configurations and logs.
-- Assist with mod compatibility issues and crash diagnosis.
-- Analyze server-side problems and propose corrective actions.
-- Eventually support authorized modifications to server configurations and files.
-
-GitHub repository management and version control operations will remain primarily under manual user control.
-
-## Development Roadmap
-
-### Phase 1: Core Chat Application
-
-- [x] ASP.NET Core backend
-- [x] Local LLM integration
-- [x] Dynamic model discovery
-- [x] SQLite database integration
-- [x] Conversation management
-- [x] Persistent message history
-- [x] Context-aware conversations
-- [x] Functional web interface
-
-### Phase 2: Backend Expansion
-
-- [ ] Streaming LLM responses
-- [ ] Modular LLM provider integration
-- [ ] Improved error handling and logging
-- [ ] Concurrent request management
-- [ ] Conversation context management
-- [ ] Conversation search
-
-### Phase 3: Personal Assistant
-
-- [ ] Customizable project boards
-- [ ] File and image management
-- [ ] Calendar integration
-- [ ] Background task scheduling
-- [ ] Web search integration
-- [ ] Automated reports and notifications
-
-### Phase 4: Memory and Agent Architecture
-
-- [ ] Vector database integration
-- [ ] Retrieval-augmented generation
-- [ ] Persistent long-term memory
-- [ ] Agent tool integration
-- [ ] Multi-agent orchestration
-- [ ] Specialized model configuration
-
-### Phase 5: Coding Assistant
-
-- [ ] Project-based workspaces
-- [ ] Authorized filesystem access
-- [ ] Code generation and modification tools
-- [ ] User approval workflows
-- [ ] Automated project documentation
-- [ ] Technical documentation retrieval
-- [ ] Minecraft server management tools
-
-## Project Status
-
-**Active development — Version 0.1**
-
-The initial chat application is functional, including local AI inference, persistent conversations, database-backed message history, and an interactive web interface.
-
-Future development will focus on expanding the backend architecture, introducing specialized agents, and transforming the application into a comprehensive personal AI workspace.
-
-## Development Philosophy
+## Engineering Practices
 
 The project emphasizes:
 
-- Modularity and extensibility.
-- Separation of concerns.
-- Local-first AI inference.
-- User control over agent behavior and permissions.
-- Persistent, accessible information.
-- Customizable interfaces and workflows.
+- **Separation of concerns:** HTTP routing, application logic, data access, and inference communication are maintained independently.
+- **Dependency injection:** Services and repositories receive their dependencies through constructor injection.
+- **Asynchronous programming:** Network and database operations use asynchronous methods.
+- **Parameterized queries:** SQL parameters are used instead of concatenating user input into queries.
+- **Resource management:** Database connections are created and disposed of within repository operations.
+- **Configuration management:** Database connection strings and inference endpoints are managed through application configuration.
+- **Version control hygiene:** Local databases, development-specific configuration, and generated build artifacts are excluded from source control.
 
-LlmChatApp serves both as a practical personal application and as an ongoing exploration of backend engineering, software architecture, and agent-based AI systems.
+## Planned Features
+
+Future development will focus on expanding the application into a modular personal AI workspace.
+
+- Streaming LLM responses.
+- Support for multiple local and remote LLM providers.
+- Improved error handling, logging, and concurrent request management.
+- Conversation search and context management.
+- Retrieval-augmented generation (RAG) and persistent long-term memory.
+- Background task scheduling and automated research.
+- Specialized personal assistant and coding assistant agents.
+- Multi-agent orchestration and extensible tool integration.
+- Project-based workspaces with user-controlled filesystem access and approval workflows.
+
+## Development Contributions and AI Disclosure
+
+The backend architecture, REST API, service layer, database schema, repositories, and LLM integration were designed and implemented by me as part of an independent effort to develop practical experience with C# and ASP.NET Core.
+
+AI assistance was used throughout development as a learning resource for technical explanations, implementation guidance, code review, and debugging.
+
+The frontend was developed using a combination of manual design and AI-assisted implementation. I established the initial HTML layout, interface structure, and design requirements before using ChatGPT to expand and implement the intended interface. Backend integration, functional testing, and subsequent adjustments were directed by me.
+
+The primary technical focus of this project is backend engineering, software architecture, and AI service integration rather than frontend development.
+
+## Project Status
+
+**Active Development | Version 0.1**
+
+The core chat application is functional, supporting local AI inference, model selection, persistent conversations, database-backed message history, and an interactive web interface.
+
+Development is ongoing, with the next phase focused on streaming responses, backend reliability, and modular inference provider integration.
